@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O Retorno dos Trilhos em Pernambuco</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: white;
+            min-height: 100vh;
+            color: #024796;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, #024796 0%, #f83d03 100%);
+            padding: 40px 20px;
+            border-radius: 20px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .train-container {
+            position: relative;
+            margin: 40px 0;
+            overflow-x: auto;
+            padding: 20px 0;
+        }
+
+        .train {
+            display: flex;
+            align-items: flex-end;
+            min-width: 1000px;
+            animation: trainMove 20s infinite linear;
+        }
+
+        @keyframes trainMove {
+            0% { transform: translateX(-100px); }
+            50% { transform: translateX(50px); }
+            100% { transform: translateX(-100px); }
+        }
+
+        .locomotive {
+            width: 150px;
+            height: 120px;
+            background: linear-gradient(45deg, #f83d03, #ff6633);
+            border-radius: 10px 20px 10px 10px;
+            position: relative;
+            margin-right: 10px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .locomotive:hover {
+            transform: scale(1.05);
+        }
+
+        .locomotive::before {
+            content: "🚂";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2rem;
+        }
+
+        .wagon {
+            width: 180px;
+            height: 100px;
+            background: linear-gradient(45deg, #024796, #0066cc);
+            border-radius: 10px;
+            margin-right: 10px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .wagon:hover {
+            transform: translateY(-10px);
+            background: linear-gradient(45deg, #f83d03, #ff6633);
+        }
+
+        .wagon-content {
+            padding: 15px;
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: white; /* Cor do texto alterada para branco */
+        }
+
+        .wheels {
+            position: absolute;
+            bottom: -15px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .wheel {
+            width: 30px;
+            height: 30px;
+            background: #333;
+            border-radius: 50%;
+            border: 3px solid white;
+            animation: wheelSpin 2s linear infinite;
+        }
+
+        @keyframes wheelSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .rail {
+            width: 100%;
+            height: 8px;
+            background: linear-gradient(90deg, #666, #999, #666);
+            margin-top: 20px;
+            position: relative;
+            border-radius: 4px;
+        }
+
+        .rail::before {
+            content: "";
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: repeating-linear-gradient(90deg, white 0, white 20px, transparent 20px, transparent 40px);
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .info-panel {
+            background: #f8f9fa;
+            color: #024796;
+            border: 2px solid #024796;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            box-shadow: 0 10px 30px rgba(2, 71, 150, 0.1);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: slideUp 1s ease forwards;
+        }
+
+        @keyframes slideUp {
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .info-card {
+            background: white;
+            border-left: 5px solid #f83d03;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .info-card h3 {
+            color: #024796;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .info-card p {
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #f83d03, #ff6633);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: bold;
+        }
+
+        .timeline {
+            background: linear-gradient(135deg, #024796 0%, #f83d03 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .timeline-item {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .timeline-item:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(10px);
+        }
+
+        .timeline-year {
+            background: #f83d03;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 25px;
+            font-weight: bold;
+            margin-right: 20px;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #024796, #0066cc);
+            color: white;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(2, 71, 150, 0.2);
+        }
+
+        .stat-card:hover {
+            background: linear-gradient(135deg, #f83d03, #ff6633);
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(248, 61, 3, 0.3);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: white;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            margin-top: 10px;
+            opacity: 0.9;
+        }
+
+        .interactive-map {
+            background: #f8f9fa;
+            border: 2px solid #024796;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(2, 71, 150, 0.1);
+        }
+
+        .route-button {
+            background: linear-gradient(45deg, #f83d03, #ff6633);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 10px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .route-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .route-info {
+            background: rgba(255, 255, 255, 0.9);
+            color: #024796;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            display: none;
+        }
+
+        .route-info.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            background: linear-gradient(135deg, #024796 0%, #f83d03 100%);
+            color: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2rem;
+            }
+            
+            .train {
+                min-width: 800px;
+            }
+            
+            .locomotive, .wagon {
+                width: 120px;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">🚂 O Retorno dos Trilhos em Pernambuco</h1>
+            <p class="subtitle">Estudos técnicos avaliam viabilidade de novas linhas ferroviárias</p>
+        </div>
+
+        <div class="train-container">
+            <div class="train">
+                <div class="locomotive" onclick="showInfo('locomotive')">
+                    <div class="wheels">
+                        <div class="wheel"></div>
+                        <div class="wheel"></div>
+                    </div>
+                </div>
+                
+                <div class="wagon" onclick="showInfo('recife-caruaru')">
+                    <div class="wagon-content">Recife ↔ Caruaru<br>Passageiros</div>
+                    <div class="wheels">
+                        <div class="wheel"></div>
+                        <div class="wheel"></div>
+                    </div>
+                </div>
+                
+                <div class="wagon" onclick="showInfo('petrolina-salgueiro')">
+                    <div class="wagon-content">Petrolina → Salgueiro<br>Cargas</div>
+                    <div class="wheels">
+                        <div class="wheel"></div>
+                        <div class="wheel"></div>
+                    </div>
+                </div>
+                
+                <div class="wagon" onclick="showInfo('timeline')">
+                    <div class="wagon-content">História<br>Ferroviária</div>
+                    <div class="wheels">
+                        <div class="wheel"></div>
+                        <div class="wheel"></div>
+                    </div>
+                </div>
+                
+                <div class="wagon" onclick="showInfo('benefits')">
+                    <div class="wagon-content">Benefícios<br>Econômicos</div>
+                    <div class="wheels">
+                        <div class="wheel"></div>
+                        <div class="wheel"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="rail"></div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <span class="stat-number">2026</span>
+                <div class="stat-label">Previsão de conclusão dos estudos</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">120km</span>
+                <div class="stat-label">Extensão estimada Recife-Caruaru</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">40%</span>
+                <div class="stat-label">Redução de custos logísticos</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">1895</span>
+                <div class="stat-label">Ano de inauguração da linha original</div>
+            </div>
+        </div>
+
+        <div id="info-display"></div>
+
+        <div class="interactive-map">
+            <h2>🗺️ Explore as Rotas Propostas</h2>
+            <p>Clique nos botões para conhecer mais sobre cada projeto:</p>
+            
+            <button class="route-button" onclick="toggleRoute('route1')">
+                📍 Linha de Passageiros: Recife - Caruaru
+            </button>
+            <button class="route-button" onclick="toggleRoute('route2')">
+                🚛 Linha de Cargas: Petrolina - Salgueiro
+            </button>
+            
+            <div id="route1" class="route-info">
+                <h3>🚆 Linha de Passageiros: Recife - Caruaru</h3>
+                <p><strong>Objetivo:</strong> Reativar transporte de passageiros entre a capital e o Agreste</p>
+                <p><strong>Extensão:</strong> Aproximadamente 120km</p>
+                <p><strong>Base histórica:</strong> Antiga Estrada de Ferro Central de Pernambuco (1895)</p>
+                <p><strong>Benefícios:</strong> Mobilidade urbana, integração com BR-232, turismo regional</p>
+                <p><strong>Status atual:</strong> Traçado desativado, estudos de viabilidade em andamento</p>
+            </div>
+            
+            <div id="route2" class="route-info">
+                <h3>🚛 Linha de Cargas: Petrolina - Salgueiro</h3>
+                <p><strong>Objetivo:</strong> Escoamento da fruticultura do Vale do São Francisco</p>
+                <p><strong>Conexão:</strong> Ferrovia Transnordestina em Salgueiro</p>
+                <p><strong>Destinos:</strong> Portos de Suape (PE) e Pecém (CE)</p>
+                <p><strong>Benefícios:</strong> Competitividade internacional, redução de custos</p>
+                <p><strong>Estratégia:</strong> Integração entre modais rodoviário, ferroviário e hidroviário</p>
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <h2>📋 Parceria Sudene-UFPE</h2>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>🤝 Colaboração Institucional</h3>
+                    <p>A <span class="highlight">Superintendência de Desenvolvimento do Nordeste (Sudene)</span> e a <span class="highlight">Universidade Federal de Pernambuco (UFPE)</span> formalizaram parceria para conduzir estudos técnicos abrangentes sobre a viabilidade ferroviária.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3>🔬 Escopo dos Estudos</h3>
+                    <p>Os levantamentos incluirão análises de <span class="highlight">traçado, impacto ambiental, potencial econômico e tecnologias disponíveis</span>, com conclusão prevista para o primeiro trimestre de 2026.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3>🇧🇷 Política Federal</h3>
+                    <p>A iniciativa integra a <span class="highlight">política do Governo Federal de requalificação da malha ferroviária</span> e fortalecimento da infraestrutura logística no Nordeste.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3>🌱 Desenvolvimento Sustentável</h3>
+                    <p>O projeto visa <span class="highlight">reduzir custos, ampliar acesso a mercados</span> e promover um desenvolvimento regional mais sustentável através do modal ferroviário.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="timeline">
+            <h2>📅 Linha do Tempo Ferroviária</h2>
+            
+            <div class="timeline-item">
+                <div class="timeline-year">1895</div>
+                <div>
+                    <strong>Inauguração da Estrada de Ferro Central de Pernambuco</strong><br>
+                    Linha histórica de 180km conectando Recife ao interior, transportando passageiros e mercadorias como algodão, couro e queijo.
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-year">1990s</div>
+                <div>
+                    <strong>Era do Trem do Forró</strong><br>
+                    O famoso trem turístico atraía visitantes durante o período junino, marcando uma época dourada do transporte ferroviário regional.
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-year">2000</div>
+                <div>
+                    <strong>Encerramento Oficial</strong><br>
+                    Fim do serviço ferroviário após anos de sucateamento, concorrência rodoviária e falta de investimentos públicos.
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-year">2025</div>
+                <div>
+                    <strong>Nova Esperança</strong><br>
+                    Parceria Sudene-UFPE inicia estudos técnicos para viabilizar o retorno do transporte ferroviário em Pernambuco.
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-year">2026</div>
+                <div>
+                    <strong>Resultados Esperados</strong><br>
+                    Conclusão dos estudos técnicos no primeiro trimestre, definindo a viabilidade e os próximos passos dos projetos ferroviários.
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>📊 <strong>Fonte:</strong> Reportagem baseada em informações oficiais da Sudene e UFPE</p>
+            <p>🕒 <strong>Última atualização:</strong> 29 de julho de 2025</p>
+        </div>
+    </div>
+
+    <script>
+        function showInfo(type) {
+            const infoDisplay = document.getElementById('info-display');
+            let content = '';
+            
+            switch(type) {
+                case 'locomotive':
+                    content = `
+                        <div class="info-panel">
+                            <h2>🚂 Projeto Ferroviário Pernambucano</h2>
+                            <p>A iniciativa representa um marco na retomada do transporte ferroviário em Pernambuco, com foco em duas frentes estratégicas: transporte de passageiros e escoamento de cargas, visando o desenvolvimento econômico sustentável da região.</p>
+                        </div>
+                    `;
+                    break;
+                case 'recife-caruaru':
+                    content = `
+                        <div class="info-panel">
+                            <h2>🚆 Linha Recife-Caruaru</h2>
+                            <div class="info-grid">
+                                <div class="info-card">
+                                    <h3>📍 Traçado</h3>
+                                    <p>Extensão estimada de <strong>120 km</strong> conectando a capital pernambucana ao polo têxtil do Agreste.</p>
+                                </div>
+                                <div class="info-card">
+                                    <h3>🎯 Objetivos</h3>
+                                    <p>Melhorar mobilidade urbana, integração com sistema viário da BR-232 e reativação do polo têxtil.</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'petrolina-salgueiro':
+                    content = `
+                        <div class="info-panel">
+                            <h2>🚛 Linha Petrolina-Salgueiro</h2>
+                            <div class="info-grid">
+                                <div class="info-card">
+                                    <h3>🍎 Fruticultura</h3>
+                                    <p>Escoamento da produção irrigada do Vale do São Francisco, principal vetor de exportação do estado.</p>
+                                </div>
+                                <div class="info-card">
+                                    <h3>🌊 Portos</h3>
+                                    <p>Conexão com portos de Suape (PE) e Pecém (CE) para ganho de competitividade internacional.</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'timeline':
+                    content = `
+                        <div class="info-panel">
+                            <h2>📚 Memória Ferroviária</h2>
+                            <p>A ferrovia pernambucana tem raízes históricas profundas. A Estrada de Ferro Central de Pernambuco, inaugurada em <strong>1895</strong>, foi um marco da engenharia regional, superando desafios geográficos com túneis e viadutos na Serra das Russas.</p>
+                            <p>O <strong>Trem do Forró</strong> dos anos 1990 simbolizou o potencial turístico da modalidade, atraindo milhares de visitantes durante o São João regional.</p>
+                        </div>
+                    `;
+                    break;
+                case 'benefits':
+                    content = `
+                        <div class="info-panel">
+                            <h2>💰 Benefícios Econômicos</h2>
+                            <div class="info-grid">
+                                <div class="info-card">
+                                    <h3>📉 Redução de Custos</h3>
+                                    <p>Até <strong>40% de redução</strong> nos custos logísticos em relação ao transporte rodoviário.</p>
+                                </div>
+                                <div class="info-card">
+                                    <h3>🌱 Sustentabilidade</h3>
+                                    <p>Modal mais sustentável, com menor impacto ambiental e maior eficiência energética.</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+            }
+            
+            infoDisplay.innerHTML = content;
+            infoDisplay.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function toggleRoute(routeId) {
+            const route = document.getElementById(routeId);
+            const allRoutes = document.querySelectorAll('.route-info');
+            
+            allRoutes.forEach(r => {
+                if (r.id !== routeId) {
+                    r.classList.remove('active');
+                }
+            });
+            
+            route.classList.toggle('active');
+        }
+        
+        // Animação de entrada dos elementos
+        window.addEventListener('load', function() {
+            const cards = document.querySelectorAll('.info-card, .stat-card');
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.style.animation = `slideUp 0.6s ease ${index * 0.1}s forwards`;
+                }, 100);
+            });
+        });
+    </script>
+</body>
+</html>
